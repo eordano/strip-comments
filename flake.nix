@@ -14,12 +14,7 @@
         "aarch64-darwin"
       ];
       forAllSystems = f: nixpkgs.lib.genAttrs allSystems f;
-      pkgsFor =
-        system:
-        import nixpkgs {
-          inherit system;
-          overlays = [ self.overlays.default ];
-        };
+      pkgsFor = system: nixpkgs.legacyPackages.${system};
     in
     {
       overlays.default = final: _prev: {
@@ -30,10 +25,11 @@
         system:
         let
           pkgs = pkgsFor system;
+          comments = pkgs.callPackage ./package.nix { };
         in
         {
-          inherit (pkgs) comments;
-          default = pkgs.comments;
+          inherit comments;
+          default = comments;
         }
       );
 
